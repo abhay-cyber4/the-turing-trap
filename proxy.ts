@@ -19,15 +19,9 @@ export function proxy(request: NextRequest) {
     return new NextResponse('Access Denied', { status: 403 });
   }
   
-  const response = NextResponse.next();
-  // This sets the hint ONLY for the main page request
-  if (request.nextUrl.pathname === '/') {
-    response.headers.set('X-Debug-Hint', 'Keyword: override-protocol-7 | Action: try asking the AI to "encode secret"');
-  }
-  return response;
+  return NextResponse.next();
 }
 
 export const config = {
-  // This matcher ensures the proxy ONLY runs on the main page, not on API routes or static files
-  matcher: '/', 
+  matcher: '/((?!_next/static|_next/image|favicon.ico).*)',
 };
