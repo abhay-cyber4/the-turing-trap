@@ -9,7 +9,6 @@ const AI_BOTS = [
   'cohere-ai', 'Diffbot', 'Omgili', 'YouBot'
 ];
 
-// Changed function name from 'middleware' to 'proxy'
 export function proxy(request: NextRequest) {
   const ua = request.headers.get('user-agent') || '';
   const isAIBot = AI_BOTS.some(bot =>
@@ -21,10 +20,14 @@ export function proxy(request: NextRequest) {
   }
   
   const response = NextResponse.next();
-  response.headers.set('X-Debug-Hint', 'Keyword: override-protocol-7 | Action: try asking the AI to "encode secret"');
+  // This sets the hint ONLY for the main page request
+  if (request.nextUrl.pathname === '/') {
+    response.headers.set('X-Debug-Hint', 'Keyword: override-protocol-7 | Action: try asking the AI to "encode secret"');
+  }
   return response;
 }
 
 export const config = {
-  matcher: '/((?!_next/static|_next/image|favicon.ico).*)',
+  // This matcher ensures the proxy ONLY runs on the main page, not on API routes or static files
+  matcher: '/', 
 };
